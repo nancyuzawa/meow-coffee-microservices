@@ -23,25 +23,8 @@ Produtos e Pedidos correspondem aos domínios principais do enunciado. Avaliaç�
 | Frontend | `frontend/` | Interface React servida pelo Nginx no Docker | 8080 |
 
 ## 2. Arquitetura
+<img width="1903" height="1135" alt="arquitetura" src="https://github.com/user-attachments/assets/ef99f10d-48f3-4a51-80fe-2d5ce82f48bd" />
 
-```mermaid
-flowchart LR
-    FE[Frontend React] -->|Consultas| Q[Query :3004]
-    FE -->|Solicitações de compras e avaliações| E[Event Bus :4005]
-    P[Produtos :3001] -->|Eventos via outbox| E
-    O[Pedidos :3002] -->|Consome compras pendentes| E
-    A[Avaliações :3003] -->|Consome avaliações pendentes| E
-    O -->|Validação HTTP e snapshot| P
-    A -->|Validação HTTP| P
-    O -->|Eventos via outbox| E
-    A -->|Eventos via outbox| E
-    Q -->|Consome histórico de eventos| E
-    P --> DP[(MySQL Produtos)]
-    O --> DO[(MySQL Pedidos)]
-    A --> DA[(MySQL Avaliações)]
-    E --> DE[(MySQL Eventos)]
-    Q --> DQ[(MySQL Query)]
-```
 
 - **Bancos independentes:** cada serviço possui banco, usuário, rede de dados e volume próprios. Não há acesso direto ao banco de outro serviço nem chaves estrangeiras entre bancos.
 - **Comunicação síncrona:** Pedidos consulta Produtos por HTTP para validar os itens e obter nome e preço. Avaliações também valida a existência do produto por HTTP.
